@@ -116,3 +116,20 @@ jobs:
             test_command="dotnet test LibGit2Sharp.sln --configuration Release -p:TargetFrameworks=${{ matrix.tfm }} --logger "GitHubActions" -p:ExtraDefine=LEAKS_IDENTIFYING"
             docker run -t --rm --platform linux/${{ matrix.arch }} -v "$PWD:/home/gittools/app" -w "/home/gittools/app" -e OPENSSL_ENABLE_SHA1_SIGNATURES=1 gittools/build-images:${{ matrix.distro }}-sdk-${{ matrix.sdk }} sh -c "$git_command && $test_command"
 
+  publish:
+    name: Publish to nuget.org
+    if: startsWith(github.ref, 'refs/tags/')
+    needs: [ build, test, test-linux ]
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Install .NET SDK
+        uses: actions/setup-dotnet@v4.0.0
+        with:
+          dotnet-version: 9.0.x
+      - name: Download packages
+        uses: actions/download-artifact@v4.1.4
+        with:
+          name: NuGet packages
+          path: packages
+      - name: Push
+        run: dotnet nuget push "packages/*.nupkg" --source https://api.nuget.org/v3/index.json --api-key "${{ secrets.NUGET_API_KEY }}"
