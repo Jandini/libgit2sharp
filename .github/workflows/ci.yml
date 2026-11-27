@@ -38,19 +38,17 @@ jobs:
     strategy:
       matrix:
         arch: [ x64 ]
-        os: [ windows-2022, windows-2025, macos-14, macos-15 ]
+        os: [ windows-2022, windows-2025, macos-15 ]
         tfm: [ net472, net8.0, net9.0 ]
         exclude:
-          - os: macos-14
-            tfm: net472
           - os: macos-15
             tfm: net472
         include:
           - arch: arm64
-            os: macos-14
+            os: macos-15
             tfm: net8.0
           - arch: arm64
-            os: macos-14
+            os: macos-15
             tfm: net9.0
       fail-fast: false
     steps:
@@ -90,6 +88,8 @@ jobs:
           - distro: alpine.3.20
             sdk: '10.0'
           - distro: fedora.40
+            sdk: '10.0'
+          - distro: ubuntu.24.04
             sdk: '10.0'
           - distro: ubuntu.20.04
             sdk: '10.0'
